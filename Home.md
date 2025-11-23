@@ -4,9 +4,9 @@
 >
 > *"Creating JARVIS that eliminates loneliness, supports you like a friend, comforts you, and enhances your productivity"*
 
-**Version**: 3.4.0 (Phase 5 Complete - Reasoning Engine 2.0)  
-**Last Updated**: 2025-11-23  
-**Platform**: macOS • Windows • Linux  
+**Version**: 3.4.0 (Phases 1-5 Complete + v3.8.0 Advanced Features)
+**Last Updated**: 2025-11-23
+**Platform**: macOS • Windows • Linux
 **License**: MIT
 
 ---
@@ -22,6 +22,9 @@
 ### 핵심 기능 (Core Features)
 - [AI 지능](#-ai-지능)
 - [Reasoning Engine 2.0](#-reasoning-engine-20-phase-5)
+- [LAM Integration](#-lam-large-action-model-integration-v380-phase-1)
+- [Streaming Vision](#-streaming-vision-v380-phase-2)
+- [Advanced Temporal Memory](#-advanced-temporal-memory-v380-phase-3-4)
 - [RAG 메모리 시스템](#-rag-메모리-시스템)
 - [GPU 가속](#-gpu-가속)
 - [페르소나 & LoRA](#-페르소나--lora-파인튜닝)
@@ -270,6 +273,225 @@ const results = await window.api.wikiSearch("Rust", 5);
 const tasks = await window.api.taskDecompose(
   "Create a web scraper"
 );
+\`\`\`
+
+---
+
+## 🤖 LAM (Large Action Model) Integration (v3.8.0 Phase 1)
+
+비전 기반 컴퓨터 제어 시스템:
+
+### Computer Control
+
+**Vision-Guided Automation**:
+- **LLaVA 7B 비전**: UI 요소를 자연어로 찾기 ("파란색 Submit 버튼 클릭")
+- **안전 시스템**: 3-tier 승인 (auto/prompt/deny), 위험 작업 차단, 속도 제한
+- **Action Types**: Click, Type, Scroll, Screenshot
+- **macOS Accessibility API**: `accessibility` crate로 네이티브 제어
+
+**API**:
+\`\`\`typescript
+// Vision-guided click
+const result = await window.api.computerClick(
+  "blue Submit button",
+  "auto"  // approval_mode
+);
+
+// Type text
+await window.api.computerType("Hello World", 0.05);
+
+// Scroll
+await window.api.computerScroll("down", 500);
+
+// Screenshot
+const base64 = await window.api.computerScreenshot();
+\`\`\`
+
+### LAM Tools
+
+8가지 고수준 액션:
+
+1. **Open App**: 애플리케이션 실행
+2. **Close App**: 애플리케이션 종료
+3. **Navigate URL**: 브라우저 URL 이동
+4. **Fill Form**: 폼 필드 자동 입력
+5. **Click Element**: UI 요소 클릭
+6. **Extract Data**: 화면에서 데이터 추출
+7. **Multi-step Workflow**: 액션 체인
+8. **Context-aware Execute**: 비주얼 분석 통합
+
+**API**:
+\`\`\`typescript
+const result = await window.api.lamExecuteTool(
+  "open_app",
+  { app_name: "Chrome" }
+);
+\`\`\`
+
+### Safety & Constraints
+
+**3-Tier Approval**:
+- `auto`: 안전한 작업 자동 실행 (읽기, 스크린샷)
+- `prompt`: 사용자 확인 필요 (클릭, 타이핑)
+- `deny`: 위험 작업 차단 (시스템 설정 변경)
+
+**Rate Limiting**:
+- 초당 최대 5 액션
+- 분당 최대 20 액션
+- 과도한 요청 시 자동 차단
+
+---
+
+## 📹 Streaming Vision (v3.8.0 Phase 2)
+
+연속 화면 모니터링 시스템:
+
+### Features
+
+**Continuous Monitoring**:
+- 실시간 화면 분석 (1-60초 간격 설정 가능)
+- 지능형 변화 감지 (UI 변경 시에만 처리)
+- 이벤트 기반 아키텍처
+
+**Analysis Levels**:
+1. **Quick**: 객체만 감지 (~200ms)
+2. **Standard**: 객체 + 텍스트 (~500ms)
+3. **Detailed**: 전체 분석 (~1-2s)
+
+**Resource Efficient**:
+- 활동 레벨 기반 적응형 프레임 레이트
+- Lazy 모델 로딩 (필요시에만)
+- 민감한 앱 제외 가능
+
+### API
+
+\`\`\`typescript
+// Start monitoring
+await window.api.streamingVisionStart({
+  interval_seconds: 5,
+  analysis_level: "standard"
+});
+
+// Get events
+const events = await window.api.streamingVisionGetEvents();
+// [
+//   { type: "ui_change", description: "New window opened" },
+//   { type: "opportunity", description: "Email needs reply" }
+// ]
+
+// Stop monitoring
+await window.api.streamingVisionStop();
+
+// Pause/Resume (privacy)
+await window.api.streamingVisionPause();
+await window.api.streamingVisionResume();
+\`\`\`
+
+### Privacy Controls
+
+- 일시정지/재개 기능
+- 민감한 앱 제외 목록
+- 로컬 처리만 (클라우드 전송 없음)
+- 자동 스크린샷 삭제 옵션
+
+---
+
+## 🧠 Advanced Temporal Memory (v3.8.0 Phase 3-4)
+
+고급 메모리 관리 시스템:
+
+### Contextual Retrieval
+
+**Multi-dimensional Search**:
+
+1. **Temporal**: 시간 기반 쿼리
+   \`\`\`typescript
+   // "지난 화요일에 우리가 뭘 논의했지?"
+   const memories = await window.api.memorySearchContextual({
+     query: "discussion last Tuesday",
+     context: { temporal: { date: "2025-11-19" } }
+   });
+   \`\`\`
+
+2. **Spatial**: 위치 기반 맥락
+   \`\`\`typescript
+   // "커피숍에 있을 때의 기억"
+   const memories = await window.api.memorySearchContextual({
+     query: "coffee shop memories",
+     context: { spatial: { location: "Starbucks" } }
+   });
+   \`\`\`
+
+3. **Causal**: 인과 관계 체인
+   \`\`\`typescript
+   // "왜 Rust를 쓰기로 했지?"
+   const chain = await window.api.memoryGetCausalChain(memoryId);
+   // [decision] <- [benchmark] <- [research] <- [requirement]
+   \`\`\`
+
+### Memory Consolidation
+
+**자동 클러스터링**:
+- 주기적 통합 (설정 가능 간격)
+- BGE-M3 임베딩 기반 의미 클러스터링
+- 중요도 기반 보존 (고중요도 메모리 유지)
+
+**API**:
+\`\`\`typescript
+// Manual consolidation
+const result = await window.api.memoryConsolidate({
+  min_cluster_size: 3,
+  similarity_threshold: 0.7
+});
+// { clusters: 12, memories_consolidated: 45 }
+
+// Auto-consolidation settings
+await window.api.memorySetConsolidationInterval(3600); // 1 hour
+\`\`\`
+
+### Retention Forecasting
+
+**ML 기반 예측**:
+- Forgetting curve 예측
+- 메모리별 decay rate 적응
+- 능동적 강화 제안
+
+**API**:
+\`\`\`typescript
+// Get retention forecast
+const forecast = await window.api.memoryGetRetentionForecast(memoryId);
+// {
+//   current_strength: 0.85,
+//   predicted_7d: 0.72,
+//   predicted_30d: 0.45,
+//   next_review: "2025-11-30T10:00:00Z"
+// }
+
+// Get memories needing review
+const needReview = await window.api.memoryGetReviewQueue(10);
+\`\`\`
+
+### Pattern Detection
+
+**주제 모델링**:
+- 메모리 코퍼스에서 반복 테마 발견
+- 시간적 패턴 인식 (일일/주간 사이클)
+- 이상 징후 감지
+
+**API**:
+\`\`\`typescript
+// Detect patterns
+const patterns = await window.api.memoryDetectPatterns({
+  min_occurrences: 3,
+  time_window_days: 30
+});
+// [
+//   { pattern: "morning_coding", frequency: 0.85, days: [1,2,3,4,5] },
+//   { pattern: "weekend_planning", frequency: 0.90, days: [0,6] }
+// ]
+
+// Get anomalies
+const anomalies = await window.api.memoryGetAnomalies(7); // last 7 days
 \`\`\`
 
 ---
@@ -626,6 +848,9 @@ A: 추론 OK. LoRA 훈련은 tight.
 - ✅ Phase 1-5
 - ✅ GPU 가속 (All platforms)
 - ✅ Reasoning Engine 2.0
+- ✅ LAM Integration (v3.8.0 Phase 1)
+- ✅ Streaming Vision (v3.8.0 Phase 2)
+- ✅ Advanced Temporal Memory (v3.8.0 Phase 3-4)
 
 **진행 중** (v3.5.0):
 - 🔄 Whisper Large V3
